@@ -47,6 +47,14 @@ An interactive Streamlit dashboard for exploring and visualizing tech job salari
 | `Employment Status` | Type of employment (`3` unique) | Contractor, Full Time, Intern |
 | `Job Roles` | Broad tech role category (`11` unique) | Android, Backend, Database, Frontend, IOS, Java, Mobile, Python, SDE, Testing, Web |
 
+## Live Deployment
+
+The Job Salary Explorer dashboard is deployed on Streamlit Community Cloud.
+
+**Live Application:** [Job Salary Explorer](https://jobexplorer.streamlit.app/)
+
+Explore interactive visualizations, filter salary data, compare companies, and analyze employment trends across India directly in your browser.
+
 ## How to Run the Project
 
 ### Prerequisites
