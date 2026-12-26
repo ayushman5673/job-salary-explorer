@@ -13,16 +13,24 @@ An interactive Streamlit dashboard for exploring and visualizing tech job salari
 
 ## Features
 
-- **Dataset Overview**: Preview the first few records (`df.head()`) and view numerical summary statistics (`df.describe()`).
-- **Interactive Sidebar Filters**: Filter the dataset by **Location**, **Job Role**, and **Employment Status**.
-- **Filtered Data Table**: Dynamically displays the matching records and row count.
-- **Visualizations**:
-  1. **Average Salary by Company** — Bar chart (formatted in Lakhs, `INR`).
-  2. **Salary Distribution by Job Title** — Box plot showing salary spread per job title.
-  3. **Company Rating Distribution** — Histogram with KDE curve of company ratings.
-  4. **Salaries Reported by Location** — Horizontal bar chart of total reported salaries per location.
-  5. **Employment Status Breakdown** — Pie chart showing the proportion of each employment type.
-  6. **Top Tier Companies Offering Highest Average Salaries** — Table grouped by `Company Name`, `Job Roles`, and `Job Title`.
+- **KPI Summary Row**: Displays matching entry count, median salary, average salary, average company rating, and unique companies.
+- **Interactive Sidebar Filters**: Filter by **Locations**, **Job roles**, **Employment status** (leaving multi-selects empty includes all options), plus a **Reset filters** button.
+- **Chart Readability Controls**:
+  - **Max items in ranked charts** slider (`5`–`30`, default `15`) to cap high-cardinality charts (companies and job titles).
+  - **Minimum salaries reported** filter to reduce single-entry noise when comparing averages.
+  - **Clip extreme salary outliers** toggle (limits boxplot whiskers to `1.5x IQR` so typical salary ranges stay readable).
+- **Tabbed Visualizations (Interactive Apache ECharts)**:
+  1. **Salaries**:
+     - Horizontal bar chart of the **Top N companies by average salary** (in INR Lakhs / LPA).
+     - Horizontal boxplot for **Salary range comparison**, grouped by **Job Roles** (`11` categories) by default with a toggle to switch to **Top Job Titles**.
+  2. **Distributions**:
+     - **Company rating distribution** binned histogram (`1.0` to `5.0`).
+     - **Employment status breakdown** donut chart with counts and percentages.
+  3. **Locations**:
+     - Side-by-side horizontal bar charts for **Salaries reported by location** and **Median salary by location**.
+  4. **Top companies & data**:
+     - Formatted table of the **Top N highest-paying company roles**.
+     - Searchable, sortable **Filtered dataset** table with **CSV download** and expandable **Summary statistics**.
 
 ## Dataset Summary
 
@@ -70,8 +78,10 @@ An interactive Streamlit dashboard for exploring and visualizing tech job salari
 3. **Install the required packages:**
 
    ```bash
-   pip install streamlit pandas matplotlib seaborn
+   pip install streamlit pandas
    ```
+
+   *(Note: Interactive charts use Streamlit's built-in Apache ECharts support, so `matplotlib` and `seaborn` are no longer required. Requires Streamlit 1.57+ / tested on 1.69.0.)*
 
 4. **Start the Streamlit app:**
 
@@ -91,7 +101,7 @@ An interactive Streamlit dashboard for exploring and visualizing tech job salari
 
 6. **Explore the data:**
 
-   Use the sidebar to select at least one **Location** and one **Job Role** (along with **Employment Status**) to populate the filtered table and charts.
+   All data loads by default. Use the sidebar filters (**Locations**, **Job roles**, **Employment status**, **Minimum salaries reported**, **Max items in ranked charts**, and **Clip extreme salary outliers**) to slice the data and keep charts readable when viewing multiple cities or roles.
 
 7. **Stop the app:**
 
@@ -100,11 +110,9 @@ An interactive Streamlit dashboard for exploring and visualizing tech job salari
 ### Troubleshooting
 
 - **`FileNotFoundError: Job_Salary.csv`**: Make sure you run `streamlit run Project.py` from the directory containing `Job_Salary.csv`.
-- **Empty charts/table on load**: Select at least one **Location** and one **Job Role** in the sidebar filters.
+- **No matching rows warning**: Remove one or more filters, lower **Minimum salaries reported**, or click **Reset filters** in the sidebar.
 
-## Usage Notes & Known Quirks
+## Notes
 
-- **Initial Empty View**: In the sidebar, **Location** and **Job Role** have no default selections while **Employment Status** defaults to all values. Select at least one **Location** and one **Job Role** to populate the filtered table and charts.
-- **Rating Distribution Overlay**: Section 3.3 currently overlays a hardcoded red bar series (`ax.bar([1, 2, 3], [100, 200, 150])`) on top of the actual rating histogram.
-- **Top Companies Table Count**: Section 3.6 displays the top **15** rows (`head(15)`), though the caption says `"Top 10 companies by average salary:"`.
+- **Outlier Handling**: Annual salaries range from `₹2,112` to `₹94,00,000` (median `₹5.0L`, P95 `₹19.0L`). By default, boxplot whiskers are clipped to `1.5x IQR`; toggle off **Clip extreme salary outliers** in the sidebar to see the full min–max span.
 - **Caching**: Data loading uses `@st.cache_data`; restart the app or clear the Streamlit cache if you update `Job_Salary.csv`.
